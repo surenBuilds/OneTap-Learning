@@ -1,0 +1,21 @@
+name: Daily lessons
+on:
+  schedule: [{ cron: '0 2 * * *' }]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/generate.mjs
+        env: { GEMINI_API_KEY: '${{ secrets.GEMINI_API_KEY }}' }
+      - run: npm install && npm test && npm run build
+      - run: |
+          git config user.name surenBuilds
+          git config user.email surenBuilds@users.noreply.github.com
+          git commit -m "Add daily lessons" src/generated.json
+          git push
